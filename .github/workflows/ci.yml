@@ -3,6 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    # A version tag publishes the same build under its release number, so the
+    # image can be pinned as 0.1.1 rather than by commit. Push the tag after the
+    # release exists: git tag v0.1.1 && git push origin v0.1.1.
+    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 
@@ -76,7 +80,8 @@ jobs:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=sha,prefix=
-            type=raw,value=latest
+            type=semver,pattern={{version}}
+            type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Build and push
         uses: docker/build-push-action@v7
